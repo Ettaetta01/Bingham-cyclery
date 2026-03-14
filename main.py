@@ -1,44 +1,300 @@
 from datetime import date
 
 from kivy.lang import Builder
-from kivy.properties import StringProperty
+from kivy.metrics import dp
+from kivy.uix.image import AsyncImage
 from kivymd.app import MDApp
 from kivymd.toast import toast
-from kivymd.uix.boxlayout import MDBoxLayout
-from kivymd.uix.tab import MDTabsBase
+from kivymd.uix.card import MDCard
+from kivymd.uix.label import MDLabel
 
 from services.data_store import DataStore
 
 KV = '''
-MDScreen:
-    MDBoxLayout:
-        orientation: "vertical"
+#:import dp kivy.metrics.dp
 
-        MDTopAppBar:
-            title: "Bingham Cyclery"
-            elevation: 2
+MDScreenManager:
+    id: screen_manager
 
-        MDTabs:
-            id: tabs
-
-<TabPanel>
-    orientation: "vertical"
-    ScrollView:
+    MDScreen:
+        name: "welcome"
         MDBoxLayout:
             orientation: "vertical"
-            adaptive_height: True
-            spacing: "10dp"
-            padding: "12dp"
+            padding: dp(16)
+            spacing: dp(12)
+
+            MDTopAppBar:
+                title: "Welcome & Login"
+                elevation: 1
+
+            MDCard:
+                orientation: "vertical"
+                padding: dp(14)
+                spacing: dp(10)
+                radius: [18, 18, 18, 18]
+                md_bg_color: "#F7F7F7"
+
+                MDLabel:
+                    text: "Bingham Cyclery"
+                    halign: "center"
+                    font_style: "H5"
+                    bold: True
+
+                MDLabel:
+                    text: "eBike Program"
+                    halign: "center"
+                    theme_text_color: "Secondary"
+
+                Widget:
+                    size_hint_y: None
+                    height: dp(6)
+
+                AsyncImage:
+                    source: "https://images.pexels.com/photos/100582/pexels-photo-100582.jpeg"
+                    size_hint_y: None
+                    height: dp(190)
+                    allow_stretch: True
+                    keep_ratio: False
+
+                MDRaisedButton:
+                    text: "Sign in with Google"
+                    icon: "google"
+                    pos_hint: {"center_x": .5}
+                    size_hint_x: 1
+
+                MDTextField:
+                    id: email_field
+                    hint_text: "Username / Email"
+                    mode: "rectangle"
+                    helper_text: "Work email"
+                    helper_text_mode: "on_focus"
+
+                MDRaisedButton:
+                    text: "Continue"
+                    size_hint_x: 1
+                    on_release: app.go_to("fleet")
+
+    MDScreen:
+        name: "fleet"
+        MDBoxLayout:
+            orientation: "vertical"
+            padding: dp(12)
+            spacing: dp(8)
+
+            MDTopAppBar:
+                title: "Fleet Home"
+                left_action_items: [["arrow-left", lambda x: app.go_to("welcome")]]
+                elevation: 1
+
+            MDTextField:
+                hint_text: "Search bikes..."
+                mode: "rectangle"
+
             MDLabel:
-                text: root.content
+                text: "Filter: Available (12)"
+                theme_text_color: "Secondary"
                 adaptive_height: True
-                theme_text_color: "Primary"
+
+            ScrollView:
+                MDBoxLayout:
+                    id: fleet_list
+                    orientation: "vertical"
+                    spacing: dp(8)
+                    adaptive_height: True
+
+    MDScreen:
+        name: "bike_detail"
+        MDBoxLayout:
+            orientation: "vertical"
+            padding: dp(12)
+            spacing: dp(10)
+
+            MDTopAppBar:
+                title: "Bike Detail"
+                left_action_items: [["arrow-left", lambda x: app.go_to("fleet")]]
+                elevation: 1
+
+            AsyncImage:
+                source: "https://images.pexels.com/photos/100582/pexels-photo-100582.jpeg"
+                size_hint_y: None
+                height: dp(220)
+                allow_stretch: True
+                keep_ratio: False
+
+            MDGridLayout:
+                cols: 3
+                adaptive_height: True
+                spacing: dp(8)
+                size_hint_y: None
+                height: self.minimum_height
+
+                MDCard:
+                    padding: dp(10)
+                    radius: [12, 12, 12, 12]
+                    MDLabel:
+                        text: "Battery\n80%"
+                        halign: "center"
+
+                MDCard:
+                    padding: dp(10)
+                    radius: [12, 12, 12, 12]
+                    MDLabel:
+                        text: "Estimated\n20 miles"
+                        halign: "center"
+
+                MDCard:
+                    padding: dp(10)
+                    radius: [12, 12, 12, 12]
+                    MDLabel:
+                        text: "Current\nLocation"
+                        halign: "center"
+
+            MDCard:
+                orientation: "vertical"
+                padding: dp(12)
+                radius: [12, 12, 12, 12]
+                MDLabel:
+                    text: "Current Location: Building A Rack"
+                    adaptive_height: True
+
+            MDRaisedButton:
+                text: "Register / Rent Bike"
+                size_hint_x: 1
+
+            MDRaisedButton:
+                text: "Report an Issue"
+                size_hint_x: 1
+                md_bg_color: app.theme_cls.error_color
+                on_release: app.go_to("service")
+
+    MDScreen:
+        name: "service"
+        MDBoxLayout:
+            orientation: "vertical"
+            padding: dp(12)
+            spacing: dp(8)
+
+            MDTopAppBar:
+                title: "Service Request Form"
+                left_action_items: [["arrow-left", lambda x: app.go_to("bike_detail")]]
+                elevation: 1
+
+            MDCard:
+                orientation: "vertical"
+                padding: dp(10)
+                spacing: dp(8)
+                radius: [12, 12, 12, 12]
+
+                MDLabel:
+                    text: "Report Issue"
+                    halign: "center"
+                    bold: True
+                    adaptive_height: True
+
+                MDTextField:
+                    id: issue_type_field
+                    hint_text: "Issue Type (Flat Tire, Brakes, Motor...)"
+                    mode: "rectangle"
+
+                MDTextField:
+                    id: issue_desc_field
+                    hint_text: "Description of problem"
+                    mode: "rectangle"
+                    multiline: True
+                    max_height: dp(120)
+
+                MDCard:
+                    size_hint_y: None
+                    height: dp(80)
+                    style: "outlined"
+                    radius: [12, 12, 12, 12]
+                    MDLabel:
+                        text: "Photo Upload"
+                        halign: "center"
+
+                MDRaisedButton:
+                    text: "Report Issue"
+                    size_hint_x: 1
+                    on_release: app.submit_issue(issue_type_field.text, issue_desc_field.text)
+
+    MDScreen:
+        name: "impact"
+        MDBoxLayout:
+            orientation: "vertical"
+            padding: dp(12)
+            spacing: dp(8)
+
+            MDTopAppBar:
+                title: "Impact Dashboard"
+                left_action_items: [["arrow-left", lambda x: app.go_to("service")]]
+                elevation: 1
+
+            MDGridLayout:
+                cols: 2
+                spacing: dp(8)
+                size_hint_y: None
+                height: dp(110)
+
+                MDCard:
+                    md_bg_color: "#37474F"
+                    radius: [12, 12, 12, 12]
+                    MDLabel:
+                        text: "Total Miles\nRidden\n1,240 mi"
+                        halign: "center"
+                        theme_text_color: "Custom"
+                        text_color: "white"
+
+                MDCard:
+                    md_bg_color: "#37474F"
+                    radius: [12, 12, 12, 12]
+                    MDLabel:
+                        text: "CO2 Saved\n50 kg"
+                        halign: "center"
+                        theme_text_color: "Custom"
+                        text_color: "white"
+
+            MDCard:
+                orientation: "vertical"
+                padding: dp(10)
+                spacing: dp(6)
+                radius: [12, 12, 12, 12]
+                size_hint_y: None
+                height: dp(170)
+
+                MDLabel:
+                    text: "Rides per Week"
+                    adaptive_height: True
+
+                MDBoxLayout:
+                    spacing: dp(8)
+                    size_hint_y: None
+                    height: dp(90)
+                    canvas.before:
+                        Color:
+                            rgba: 0.95, 0.95, 0.95, 1
+                        Rectangle:
+                            pos: self.pos
+                            size: self.size
+
+                    MDProgressBar:
+                        value: 65
+                    MDProgressBar:
+                        value: 75
+                    MDProgressBar:
+                        value: 82
+                    MDProgressBar:
+                        value: 70
+                    MDProgressBar:
+                        value: 52
+
+            MDCard:
+                orientation: "vertical"
+                padding: dp(10)
+                radius: [12, 12, 12, 12]
+                MDLabel:
+                    text: "Top Riders Leaderboard\n1. Alex M. - 150 mi\n2. Jamie L. - 120 mi\n3. Chris P. - 100 mi"
+                    adaptive_height: True
 '''
-
-
-class TabPanel(MDBoxLayout, MDTabsBase):
-    title = StringProperty("")
-    content = StringProperty("")
 
 
 class BinghamCycleryApp(MDApp):
@@ -48,92 +304,69 @@ class BinghamCycleryApp(MDApp):
         self.state = self.data_store.load()
 
         self.theme_cls.theme_style = "Light"
-        self.theme_cls.primary_palette = "Green"
+        self.theme_cls.primary_palette = "Blue"
 
         root = Builder.load_string(KV)
-        tabs = root.ids.tabs
-
-        for tab_title, body in self._generate_tab_content().items():
-            tabs.add_widget(TabPanel(title=tab_title, content=body))
-
+        self._populate_fleet(root)
         return root
 
-    def _generate_tab_content(self):
-        rider = self.state["rider"]
-        bike = rider["bike"]
-        program = self.state["program"]
-
-        rider_text = (
-            f"Rider: {rider['name']}\\n"
-            f"Email: {rider['email']}\\n"
-            f"Employer: {rider['employer']}\\n\\n"
-            "Bike Details\\n"
-            f"- Make: {bike['make']}\\n"
-            f"- Model: {bike['model']}\\n"
-            f"- Serial: {bike['serial']}\\n"
-            f"- Battery: {bike['battery_type']}"
-        )
-
-        program_text = (
-            f"Employer Hub: {program['employer_name']}\\n\\n"
-            f"Overview:\\n{program['overview']}\\n\\n"
-            "Included:\\n"
-            + "\\n".join([f"- {item}" for item in program["included_items"]])
-            + f"\\n\\nEnrollment Status: {program['enrollment_status']}"
-            + f"\\nParticipation: {program['participation_percent']}%"
-        )
-
-        service_lines = ["Upcoming Service Events:"]
-        for e in self.state["service_events"]:
-            service_lines.append(f"- {e['date']} @ {e['location']}: {e['summary']}")
-
-        service_lines.append("\\nService History:")
-        for h in self.state["service_history"]:
-            service_lines.append(f"- {h['date']} | {h['service_type']} | {h['notes']}")
-
-        service_lines.append("\\nReminders:")
-        for reminder in self.state["maintenance_reminders"]:
-            service_lines.append(f"- {reminder}")
-
-        safety_lines = [
-            "Safety & Education Resources:",
-            *[f"- {r['title']} ({r['kind']})" for r in self.state["safety_resources"]],
-            "\\nPre-Ride Safety Checks:",
-            "- Brakes responsive",
-            "- Tire pressure in safe range",
-            "- Lights and bell working",
-            "- Battery seated and charged",
-            "\\nBattery Best Practices:",
-            "- Avoid full depletion regularly",
-            "- Store between 20-25°C when possible",
-            "- Use official charger only",
+    def _populate_fleet(self, root):
+        fleet_box = root.get_screen("fleet").ids.fleet_list
+        bikes = [
+            ("Bike #04", "Available", "#2E7D32"),
+            ("Bike #03", "Rented", "#C62828"),
+            ("Bike #02", "Available", "#2E7D32"),
+            ("Bike #01", "Rented", "#C62828"),
+            ("Bike #05", "Available", "#2E7D32"),
         ]
 
-        comms_lines = ["Announcements:"]
-        for a in self.state["announcements"]:
-            comms_lines.append(f"- {a['date']} | {a['title']}: {a['message']}")
+        for name, status, color in bikes:
+            card = MDCard(
+                orientation="horizontal",
+                padding=dp(8),
+                spacing=dp(8),
+                radius=[12, 12, 12, 12],
+                size_hint_y=None,
+                height=dp(86),
+                on_release=lambda *_: self.go_to("bike_detail"),
+                ripple_behavior=True,
+            )
+            thumb = AsyncImage(
+                source="https://images.pexels.com/photos/100582/pexels-photo-100582.jpeg",
+                size_hint=(None, None),
+                size=(dp(72), dp(72)),
+                allow_stretch=True,
+                keep_ratio=False,
+            )
+            text_col = MDCard(
+                orientation="vertical",
+                elevation=0,
+                md_bg_color=(0, 0, 0, 0),
+            )
+            text_col.add_widget(MDLabel(text=name, bold=True, adaptive_height=True))
+            text_col.add_widget(
+                MDLabel(
+                    text=f"• {status}",
+                    theme_text_color="Custom",
+                    text_color=color,
+                    adaptive_height=True,
+                )
+            )
+            arrow = MDLabel(text="›", halign="right", valign="middle")
+            card.add_widget(thumb)
+            card.add_widget(text_col)
+            card.add_widget(arrow)
+            fleet_box.add_widget(card)
 
-        metrics = self.state["metrics"]
-        tracking_text = (
-            "Tracking & Incentives\\n\\n"
-            f"Miles Logged: {metrics['total_miles']}\\n"
-            f"CO2 Saved: {metrics['co2_saved_kg']} kg\\n"
-            f"Incentive Points: {metrics['incentive_points']}\\n\\n"
-            "Tip: Submit weekly rides to boost points and unlock rewards."
-        )
+    def go_to(self, screen_name: str):
+        self.root.current = screen_name
 
-        return {
-            "Profile": rider_text,
-            "Program": program_text,
-            "Service": "\\n".join(service_lines),
-            "Safety": "\\n".join(safety_lines),
-            "Comms": "\\n".join(comms_lines),
-            "Tracking": tracking_text,
-        }
-
-    def request_service(self, service_type: str, notes: str):
-        self.data_store.add_service_request(date.today().isoformat(), service_type, notes)
-        toast("Service request submitted")
+    def submit_issue(self, issue_type: str, notes: str):
+        issue_type = issue_type or "General"
+        notes = notes or "No additional notes"
+        self.data_store.add_service_request(date.today().isoformat(), issue_type, notes)
+        toast("Issue submitted")
+        self.go_to("impact")
 
 
 if __name__ == "__main__":
